@@ -2,6 +2,10 @@
 A collection of tools that Windows still doesn't have.
 Moon's PowerTools is a small collection of Windows utilities designed to make everyday tasks a little easier. Nothing too complicated, just useful features that I think should've been available in Windows already.
 
+## Zero Telemetry
+I'm protecting your privacy for this, No telemetry EVER will be sent to me or third-party services or websites.
+This program will NEVER connect to the internet. *(unless you modify it to connect to the internet)*
+
 ## Included Tools
 Here's what's currently included:
 
