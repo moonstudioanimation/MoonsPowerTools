@@ -164,37 +164,6 @@ namespace Moon_s_PowerTools
         public ProgramAttenuationService(ConfigIniManager config)
         {
             this.config = config;
-
-            string directory = Path.Combine(
-                Environment.GetFolderPath(
-                    Environment.SpecialFolder.LocalApplicationData),
-                "MoonsPowerTools");
-
-            try
-            {
-                Directory.CreateDirectory(directory);
-            }
-            catch
-            {
-                directory = Application.StartupPath;
-            }
-
-            diagnosticPath = Path.Combine(
-                directory,
-                "programAttenuation.log");
-
-            Load();
-
-            timer = new System.Threading.Timer(
-                Timer_Tick,
-                null,
-                100,
-                100);
-
-            Log(
-                "Program Attenuation initialized. " +
-                "Enabled=" + enabled +
-                ", Rules=" + rules.Count);
         }
 
         public List<AttenuationRule> Rules
@@ -389,8 +358,6 @@ namespace Moon_s_PowerTools
                 "PowerTools",
                 "isProgramAttenuationEnabled",
                 value.ToString().ToLowerInvariant());
-
-            Log("Enabled: " + enabled);
         }
 
         private void Update()
@@ -414,7 +381,7 @@ namespace Moon_s_PowerTools
 
             try
             {
-                sessions = AudioSession.GetAllActiveSessions(Log);
+                sessions = AudioSession.GetAllActiveSessions();
 
                 List<AttenuationRule> currentRules;
 
@@ -545,9 +512,7 @@ namespace Moon_s_PowerTools
                     }
                     catch (Exception error)
                     {
-                        Log(
-                            "Input target error: " +
-                            error.Message);
+                        Console.WriteLine("Error! " + error.Message);
                     }
                 }
 
@@ -606,7 +571,7 @@ namespace Moon_s_PowerTools
             }
             catch (Exception error)
             {
-                Log("Attenuation error: " + error);
+                Console.WriteLine("Attenuation error: " + error);
             }
             finally
             {
@@ -668,10 +633,7 @@ namespace Moon_s_PowerTools
             }
             catch (Exception error)
             {
-                Log(
-                    "Microphone trigger error: " +
-                    error.Message);
-
+                Console.WriteLine("Microphone Trigger Error! " + error.Message);
                 return false;
             }
             finally
@@ -902,23 +864,7 @@ namespace Moon_s_PowerTools
 
             lastDiagnostic = now;
 
-            Log(message);
-        }
 
-        private void Log(string message)
-        {
-            try
-            {
-                File.AppendAllText(
-                    diagnosticPath,
-                    DateTime.Now.ToString(
-                        "yyyy-MM-dd HH:mm:ss.fff") +
-                    " " + message +
-                    Environment.NewLine);
-            }
-            catch
-            {
-            }
         }
 
         public void Dispose()
@@ -945,8 +891,6 @@ namespace Moon_s_PowerTools
             disposed = true;
 
             sessionStates.Clear();
-
-            Log("Program Attenuation stopped.");
         }
     }
 
@@ -1063,8 +1007,7 @@ namespace Moon_s_PowerTools
             }
         }
 
-        public static List<AudioSession> GetAllActiveSessions(
-            Action<string> logger)
+        public static List<AudioSession> GetAllActiveSessions()
         {
             List<AudioSession> result =
                 new List<AudioSession>();
@@ -1130,12 +1073,9 @@ namespace Moon_s_PowerTools
                             }
                             catch (Exception error)
                             {
-                                if (logger != null)
-                                {
-                                    logger(
-                                        "Session error: " +
-                                        error.Message);
-                                }
+                                Console.WriteLine(
+                                    "Session error: " +
+                                    error.Message);
                             }
                             finally
                             {
@@ -1146,23 +1086,17 @@ namespace Moon_s_PowerTools
                     }
                     catch (Exception error)
                     {
-                        if (logger != null)
-                        {
-                            logger(
-                                "Device error: " +
-                                error.Message);
-                        }
+                        Console.WriteLine(
+                            "Device error: " +
+                            error.Message);
                     }
                 }
             }
             catch (Exception error)
             {
-                if (logger != null)
-                {
-                    logger(
-                        "Audio enumeration error: " +
-                        error.Message);
-                }
+                Console.WriteLine(
+                    "Audio enumeration error: " +
+                    error.Message);
             }
             finally
             {
